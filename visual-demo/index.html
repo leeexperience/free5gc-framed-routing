@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>free5GC Framed Routing | Interactive Demo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">5G</span>
+      <div>
+        <p class="eyebrow">free5GC · teaching visualization</p>
+        <h1>Framed Routing <span>Interactive Demo</span></h1>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="mode-badge" id="dataBadge">CONCEPTUAL SIMULATION</span>
+      <button class="icon-btn" id="fullscreenBtn" type="button" title="全螢幕">⛶ <span>全螢幕</span></button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero grid-hero">
+      <div>
+        <p class="eyebrow accent">期末報告互動講解</p>
+        <h2>一個 PDU session，承載 CPE 後方的整個 LAN</h2>
+        <p class="hero-copy">用同一個拓樸比較 NAT、沒有 Framed Route 的對照情境，以及真正保留 LAN 原始 IP 的 Framed Routing 路徑。</p>
+      </div>
+      <div class="hero-facts">
+        <div><strong>192.168.10.0/24</strong><span>Framed Route</span></div>
+        <div><strong>0x00000002 / 0x00000001</strong><span>UL / DL TEID</span></div>
+        <div><strong>0x80000018</strong><span>DL mark · /24</span></div>
+      </div>
+    </section>
+
+    <section class="control-strip panel">
+      <div class="strip-heading">
+        <div>
+          <p class="eyebrow">Scenario</p>
+          <h3>選擇展示情境</h3>
+        </div>
+        <div class="legend" aria-label="顏色圖例">
+          <span><i class="dot uplink"></i>Uplink</span>
+          <span><i class="dot downlink"></i>Downlink</span>
+          <span><i class="dot control"></i>Control Plane</span>
+          <span><i class="dot success"></i>Success</span>
+        </div>
+      </div>
+      <div class="scenario-tabs" role="tablist" aria-label="展示情境">
+        <button class="scenario-tab active" data-scenario="framed" role="tab" aria-selected="true" type="button"><span>01</span>With Framed Routing</button>
+        <button class="scenario-tab" data-scenario="nat" role="tab" aria-selected="false" type="button"><span>02</span>Traditional CPE NAT</button>
+        <button class="scenario-tab" data-scenario="noroute" role="tab" aria-selected="false" type="button"><span>03</span>No route · no NAT</button>
+        <button class="scenario-tab" data-scenario="mark" role="tab" aria-selected="false" type="button"><span>04</span>Mark failure & recovery</button>
+        <button class="scenario-tab" data-scenario="control" role="tab" aria-selected="false" type="button"><span>05</span>Control Plane</button>
+      </div>
+    </section>
+
+    <section class="demo-layout">
+      <div class="topology-card panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Data path</p>
+            <h3 id="scenarioTitle">With Framed Routing</h3>
+          </div>
+          <div class="live-status"><span class="pulse"></span><span id="scenarioStatus">one PDU session · no NAT</span></div>
+        </div>
+        <div class="topology-wrap">
+          <svg id="topologySvg" viewBox="0 0 1240 650" role="img" aria-labelledby="topologyTitle topologyDesc">
+            <title id="topologyTitle">free5GC Framed Routing network topology</title>
+            <desc id="topologyDesc">LAN hosts route through a CPE and gNB to UPF and DN, with the control plane below.</desc>
+            <defs>
+              <linearGradient id="coreGradient" x1="0" x2="1">
+                <stop offset="0" stop-color="#171c3b"/><stop offset="1" stop-color="#202752"/>
+              </linearGradient>
+              <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <marker id="arrowUplink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ff9b54"/></marker>
+              <marker id="arrowDownlink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#63b3ff"/></marker>
+              <marker id="arrowControl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b596ff"/></marker>
+            </defs>
+            <rect class="topology-bg" x="0" y="0" width="1240" height="650" rx="18"/>
+            <rect class="zone lan-zone" x="20" y="90" width="285" height="300" rx="16"/>
+            <text class="zone-label" x="42" y="119">BRANCH LAN</text>
+            <rect class="zone core-zone" x="690" y="80" width="365" height="320" rx="16"/>
+            <text class="zone-label" x="714" y="109">5G CORE · USER PLANE</text>
+            <rect class="zone control-zone" x="150" y="455" width="900" height="155" rx="16"/>
+            <text class="zone-label" x="175" y="484">CONTROL PLANE · N4 / SBI / NETLINK</text>
+
+            <g class="links" aria-hidden="true">
+              <path id="link-lan-cpe" class="link data-link" d="M 276 188 C 315 188 335 220 376 220"/>
+              <path id="link-cpe-gnb" class="link data-link" d="M 464 220 L 545 220"/>
+              <path id="link-gnb-upf" class="link data-link n3-link" d="M 632 220 L 720 220"/>
+              <path id="link-upf-dn" class="link data-link n6-link" d="M 955 220 C 1010 220 1020 188 1065 188"/>
+              <path id="link-wc-udr" class="link control-link" d="M 270 525 L 405 525"/>
+              <path id="link-udr-smf" class="link control-link" d="M 505 525 L 575 525"/>
+              <path id="link-smf-upf" class="link control-link n4-link" d="M 675 525 C 745 525 775 420 820 355"/>
+              <path id="link-gtp" class="link control-link" d="M 890 355 L 890 455"/>
+            </g>
+            <g class="link-labels" aria-hidden="true">
+              <text x="474" y="204" class="link-label">radio / veth</text>
+              <text x="656" y="205" class="link-label n3-label">N3 · GTP-U</text>
+              <text x="992" y="204" class="link-label n6-label">N6 · plain IP</text>
+              <text x="709" y="505" class="link-label n4-label">N4 · PFCP</text>
+              <text x="903" y="413" class="link-label control-label">Netlink</text>
+            </g>
+
+            <g class="node node-lan" data-node="lan" tabindex="0" role="button" aria-label="LAN Bridge">
+              <rect x="115" y="155" width="160" height="190" rx="14"/>
+              <text class="node-title" x="195" y="178" text-anchor="middle">LAN Bridge</text>
+              <g class="mini-host" data-node="pc-a" tabindex="0" role="button" aria-label="PC A"><rect x="138" y="198" width="114" height="47" rx="8"/><text x="195" y="219" text-anchor="middle">PC A</text><text x="195" y="235" text-anchor="middle" class="ip-text">192.168.10.11</text></g>
+              <g class="mini-host" data-node="pc-b" tabindex="0" role="button" aria-label="PC B"><rect x="138" y="260" width="114" height="47" rx="8"/><text x="195" y="281" text-anchor="middle">PC B</text><text x="195" y="297" text-anchor="middle" class="ip-text">192.168.10.12</text></g>
+              <text class="sub-label" x="195" y="331" text-anchor="middle">192.168.10.0/24</text>
+            </g>
+            <g class="node" data-node="cpe" tabindex="0" role="button" aria-label="CPE UE">
+              <rect x="375" y="170" width="90" height="100" rx="14"/>
+              <text class="node-title" x="420" y="198" text-anchor="middle">CPE / UE</text><text class="sub-label" x="420" y="222" text-anchor="middle">fr-cpe</text><text class="ip-text" x="420" y="244" text-anchor="middle">10.60.0.1</text>
+              <text class="tiny-label" x="420" y="260" text-anchor="middle" id="cpeNatLabel">router · no NAT</text>
+            </g>
+            <g class="node" data-node="gnb" tabindex="0" role="button" aria-label="gNB">
+              <rect x="545" y="170" width="90" height="100" rx="14"/>
+              <text class="node-title" x="590" y="198" text-anchor="middle">gNB</text><text class="sub-label" x="590" y="222" text-anchor="middle">free-ran-ue</text><text class="ip-text" x="590" y="244" text-anchor="middle">127.0.0.2</text><text class="tiny-label" x="590" y="260" text-anchor="middle">N2 / N3</text>
+            </g>
+            <g class="node" data-node="upf" tabindex="0" role="button" aria-label="UPF and gtp5g">
+              <rect x="720" y="155" width="235" height="190" rx="14"/>
+              <text class="node-title" x="837" y="180" text-anchor="middle">UPF</text><text class="sub-label" x="837" y="199" text-anchor="middle">upfgtp · gtp5g</text>
+              <rect class="inner-chip" x="747" y="222" width="180" height="42" rx="8"/><text x="837" y="240" text-anchor="middle" class="chip-text">PDR / PDI / FAR</text><text x="837" y="255" text-anchor="middle" class="ip-text">N3 127.0.0.8</text>
+              <text class="tiny-label" x="837" y="289" text-anchor="middle" id="upfRouteLabel">Framed Route lookup</text><text class="tiny-label" x="837" y="309" text-anchor="middle" id="upfMarkLabel">DL mark: 0x80000018</text>
+            </g>
+            <g class="node" data-node="dn" tabindex="0" role="button" aria-label="Data Network">
+              <rect x="1065" y="150" width="140" height="110" rx="14"/><text class="node-title" x="1135" y="181" text-anchor="middle">DN</text><text class="sub-label" x="1135" y="207" text-anchor="middle">fr-dn</text><text class="ip-text" x="1135" y="231" text-anchor="middle">10.100.0.2</text><text class="tiny-label" x="1135" y="248" text-anchor="middle">Data Network</text>
+            </g>
+
+            <g class="node control-node" data-node="webconsole" tabindex="0" role="button" aria-label="WebConsole"><rect x="190" y="500" width="100" height="60" rx="10"/><text class="node-title" x="240" y="526" text-anchor="middle">WebConsole</text><text class="tiny-label" x="240" y="545" text-anchor="middle">route UI</text></g>
+            <g class="node control-node" data-node="udr" tabindex="0" role="button" aria-label="UDM UDR"><rect x="405" y="500" width="100" height="60" rx="10"/><text class="node-title" x="455" y="526" text-anchor="middle">UDM / UDR</text><text class="tiny-label" x="455" y="545" text-anchor="middle">subscription</text></g>
+            <g class="node control-node" data-node="smf" tabindex="0" role="button" aria-label="SMF"><rect x="575" y="500" width="100" height="60" rx="10"/><text class="node-title" x="625" y="526" text-anchor="middle">SMF</text><text class="tiny-label" x="625" y="545" text-anchor="middle">PDR builder</text></g>
+            <g class="node control-node" data-node="netlink" tabindex="0" role="button" aria-label="Netlink"><rect x="820" y="500" width="140" height="60" rx="10"/><text class="node-title" x="890" y="526" text-anchor="middle">Netlink → gtp5g</text><text class="tiny-label" x="890" y="545" text-anchor="middle">kernel rules</text></g>
+
+            <circle id="packetDot" class="packet-dot" cx="420" cy="220" r="9"/>
+            <text id="packetTag" class="packet-tag" x="420" y="198" text-anchor="middle">PACKET</text>
+          </svg>
+          <div class="topology-callout" id="topologyCallout"><strong>點擊任何節點</strong><span>查看它在目前情境中的角色</span></div>
+        </div>
+        <div class="topology-footer"><span id="pathCaption">橘色：上行 · 藍色：下行 · 紫色：控制面</span><span class="source-tag">Simulation · values aligned with repository evidence</span></div>
+      </div>
+
+      <aside class="inspector panel" aria-live="polite">
+        <div class="section-heading compact"><div><p class="eyebrow">Packet Inspector</p><h3 id="inspectorTitle">等待封包</h3></div><span class="direction-pill" id="directionPill">—</span></div>
+        <p class="inspector-note" id="inspectorNote">按下播放或「下一步」，觀察封包在真實拓樸上的處理。</p>
+        <div class="packet-summary"><span id="packetProtocol">ICMP Echo</span><strong id="packetAction">Ready</strong></div>
+        <dl class="data-grid">
+          <div><dt>Source IP</dt><dd id="fieldSource">—</dd></div>
+          <div><dt>Destination IP</dt><dd id="fieldDestination">—</dd></div>
+          <div><dt>Inner IP</dt><dd id="fieldInner">—</dd></div>
+          <div><dt>Outer IP</dt><dd id="fieldOuter">—</dd></div>
+          <div><dt>TEID</dt><dd id="fieldTeid">—</dd></div>
+          <div><dt>NAT</dt><dd id="fieldNat">—</dd></div>
+          <div><dt>PDR match</dt><dd id="fieldPdr">—</dd></div>
+          <div><dt>Route → upfgtp</dt><dd id="fieldRoute">—</dd></div>
+          <div><dt>Current node</dt><dd id="fieldNode">—</dd></div>
+        </dl>
+        <div class="reason-box" id="reasonBox"><span class="reason-icon">i</span><p id="reasonText">這裡會顯示目前節點的處理原因。</p></div>
+      </aside>
+    </section>
+
+    <section class="playback panel">
+      <div class="playback-top"><div><p class="eyebrow">Guided Demo</p><h3 id="guidedTitle">逐步解說：Framed Routing 的完整路徑</h3></div><div class="progress-copy"><strong id="stepCounter">1 / 12</strong><span id="stepKind">導覽</span></div></div>
+      <div class="progress-track"><span id="progressFill"></span></div>
+      <div class="step-title"><span class="step-number" id="stepNumber">01</span><div><h4 id="stepHeading">先看問題：CPE 後方有兩台 LAN 裝置</h4><p id="stepDescription">同一個 CPE 後方有 PC A 與 PC B；展示數值以 repository 的 lab topology 為準。</p></div></div>
+      <div class="playback-controls"><button class="primary-btn" id="playBtn" type="button">▶ 播放</button><button class="secondary-btn" id="prevBtn" type="button">← 上一步</button><button class="secondary-btn" id="nextBtn" type="button">下一步 →</button><button class="secondary-btn" id="replayBtn" type="button">↻ 重播</button><label class="speed-control">速度<select id="speedSelect"><option value="0.6">0.6×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
+      <div class="narration-panel" aria-label="繁體中文語音旁白">
+        <div class="narration-heading"><div><p class="eyebrow">Voice narration</p><h4>繁體中文自動講解</h4><p id="speechStatus" class="speech-status" aria-live="polite">正在偵測 Web Speech API 與中文語音。</p></div><button class="primary-btn" id="narrationStartBtn" type="button">▶ 開始自動講解</button></div>
+        <div class="narration-controls"><label class="voice-check"><input id="voiceEnabled" type="checkbox" checked> 語音開啟</label><label>Voice<select id="voiceSelect" aria-label="中文語音選擇"><option value="">載入語音中…</option></select></label><label>音量 <output id="volumeValue">90%</output><input id="volumeRange" type="range" min="0" max="1" step="0.05" value="0.9" aria-label="語音音量"></label><label>語速<select id="rateSelect" aria-label="語音語速"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option></select></label><button class="secondary-btn" id="narrationToggleBtn" type="button">▶ 語音播放</button><button class="secondary-btn" id="narrationResumeBtn" type="button">▶ 繼續</button><button class="secondary-btn" id="narrationReplayBtn" type="button">↻ 語音重播</button></div>
+      </div>
+      <div class="step-dots" id="stepDots" aria-label="Guided Demo steps"></div>
+    </section>
+
+    <section class="two-col-grid">
+      <div class="control-plane panel">
+        <div class="section-heading"><div><p class="eyebrow">Control Plane</p><h3>Subscription → Netlink</h3></div><span class="mode-badge purple">PFCP / N4</span></div>
+        <div class="control-flow" id="controlFlow"></div>
+        <div class="technical-card"><div class="technical-header"><strong id="techTitle">PDR / PDI / FAR</strong><button id="techToggle" type="button">展開解釋 ＋</button></div><p id="techText">PDR 是封包辨識規則；PDI 放來源介面、UE address 與 Framed Route 等比對條件；FAR 描述命中後的轉送動作。</p></div>
+      </div>
+      <div class="mark-panel panel">
+        <div class="section-heading"><div><p class="eyebrow">Downlink decision</p><h3>DL mark failure & recovery</h3></div><span class="mode-badge green" id="markBadge">ENABLED</span></div>
+        <div class="mark-toggle-row"><div><strong>模擬 DL mark</strong><span>不會真的修改 iptables</span></div><button class="toggle on" id="markToggle" type="button" role="switch" aria-checked="true"><span></span></button></div>
+        <div class="mark-value"><span>MARK</span><strong>0x80000018</strong><small>bit 31 = framed lookup · low 6 bits = /24 (0x18)</small></div>
+        <div class="mark-steps"><div class="mark-step success-state" id="markStepRoute"><span>✓</span><p><strong>Route → upfgtp</strong><small>192.168.10.0/24</small></p></div><div class="mark-step success-state" id="markStepLookup"><span>✓</span><p><strong>gtp5g framed lookup</strong><small>DL PDR → TEID 0x00000001</small></p></div><div class="mark-step success-state" id="markStepDelivery"><span>✓</span><p><strong>GTP-U → gNB → CPE</strong><small>DN → PC B</small></p></div></div>
+        <p class="mark-footnote" id="markFootnote">開啟時，下行目的地 192.168.10.x 會使用 framed-route lookup。</p>
+      </div>
+    </section>
+
+    <section class="comparison panel">
+      <div class="section-heading"><div><p class="eyebrow">Architecture trade-off</p><h3>三種方案比較</h3></div><span class="source-tag">Documentation Reference · README §2.2</span></div>
+      <div class="comparison-table-wrap"><table><thead><tr><th>方案</th><th>PDU sessions</th><th>DN 看到的來源 IP</th><th>DN 主動連入 LAN</th><th>每台設備 SIM</th><th>主要限制</th></tr></thead><tbody><tr><th>Traditional CPE NAT</th><td>1</td><td>UE IP</td><td>通常需要 port forwarding</td><td>否</td><td>失去端到端 LAN identity</td></tr><tr><th>Per-device PDU</th><td>設備數量</td><td>各自 UE IP</td><td>可以</td><td>是</td><td>session / SIM 成本增加</td></tr><tr class="highlight-row"><th>Framed Routing</th><td><strong>1</strong></td><td><strong>192.168.10.x</strong></td><td><strong>可以</strong></td><td>否</td><td>V1：單一 IPv4 prefix、單一 UPF</td></tr></tbody></table></div>
+    </section>
+
+    <section class="evidence panel">
+      <div class="section-heading"><div><p class="eyebrow">Evidence boundary</p><h3>Repository evidence</h3></div><span class="mode-badge green">ACTUAL EXPERIMENT EVIDENCE</span></div>
+      <p class="section-intro">動畫是教學用 Simulation；下列資料是 repository 已保存的實驗證據，兩者刻意分開。</p>
+      <div class="evidence-grid"><article><span class="evidence-icon">N4</span><div><h4>PFCP Framed-Route IE</h4><p><code>docs/evidence/20261207-162044-full/pfcp.pcap</code><br>載明 UL/DL Create PDR 的 <code>192.168.10.0/24 0.0.0.0 1</code>。</p></div></article><article><span class="evidence-icon">N3</span><div><h4>同一組 GTP-U TEID</h4><p><code>interfaces.txt</code>：UL <code>0x00000002</code>、DL <code>0x00000001</code>，PC A/B 共用。</p></div></article><article><span class="evidence-icon">N6</span><div><h4>無 NAT 的原始 IP</h4><p><code>n6.pcap</code> 與 summary：DN 看見 <code>192.168.10.11/.12</code>，並有 TCP / ICMP 雙向測試。</p></div></article><article><span class="evidence-icon fail">N−</span><div><h4>Failure & recovery</h4><p><code>20261207-162226-negative/summary.txt</code>：no-route、no-mark、two-prefixes，恢復後回到 26/26。</p></div></article></div>
+      <div class="evidence-timeline-head"><div><h4>Actual Experiment Evidence Timeline</h4><p id="evidenceSummary" aria-live="polite">讀取既有逐跳 trace…</p></div><span class="mode-badge green">REAL TRACE · NOT SIMULATION</span></div>
+      <div class="evidence-timeline" id="actualEvidenceTimeline" aria-live="polite"></div>
+      <p class="evidence-disclaimer">Evidence links are relative to the repository. The browser does not parse or replay PCAPs.</p>
+    </section>
+
+    <section class="glossary panel"><div class="section-heading"><div><p class="eyebrow">Technical glossary</p><h3>把畫面上的名詞連回實作</h3></div></div><div class="glossary-grid" id="glossaryGrid"></div></section>
+  </main>
+
+  <div class="node-modal" id="nodeModal" aria-hidden="true"><div class="modal-backdrop" data-close-modal></div><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" data-close-modal type="button">×</button><p class="eyebrow" id="modalEyebrow">Topology node</p><h3 id="modalTitle">Node</h3><p id="modalBody"></p><div class="modal-code" id="modalCode"></div></div></div>
+  <footer class="footer"><span>free5GC Framed Routing · offline teaching demo</span><span>Conceptual Simulation ≠ live network monitor</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
