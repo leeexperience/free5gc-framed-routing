@@ -25,7 +25,7 @@ Tested together; a different combination may work but has not been tested.
 
 | Component | Version | Source |
 |---|---|---|
-| free5GC (repo root) | `71e8508987148c52cade6cc924d947c3d4aa457d` (v4.3.0), unmodified except the three submodules below | https://github.com/free5gc/free5gc |
+| free5GC (repo root) | `71e8508987148c52cade6cc924d947c3d4aa457d` (v4.3.0), unmodified except the three components below | https://github.com/free5gc/free5gc |
 | **SMF** | `80c4fb65b313953226b2c0b3a2adf7886ac467cd`, branch `feature/framed-route-v1` | https://github.com/joshhandsome/smf |
 | **UPF** | `355eff6dc6905cfd95d4156560a2dcbf316063e8`, branch `feature/framed-route-v1` | https://github.com/joshhandsome/go-upf |
 | **WebConsole** | `9165e7ccd4e006fc8851d12f4a174c674912cbbd`, branch `framed-route-c40b94b` (= upstream-pinned `c40b94b` + 3 commits) | https://github.com/leeexperience/webconsole |
@@ -38,8 +38,9 @@ Tested together; a different combination may work but has not been tested.
 | MongoDB | server 8.2.12, mongosh 2.12.0 | |
 | Tools | tcpdump 4.99.4, tshark 4.2.2 (for `show-interfaces.sh`), iptables 1.8.10 (nf_tables), rsync, nc, jq; UI tests only: Firefox (snap) + geckodriver 0.35.0 | |
 
-The submodule commits are recorded by the repo itself (`git submodule status`); a `--recursive` clone
-checks them out. Why the WebConsole is based on `c40b94b` (the pinned one) and not on upstream main:
+On the `submission/group03` branch, all submodules have been flattened into regular directories in
+this repo (so a plain clone includes every NF and WebConsole; the `main` branch keeps the original
+submodule layout). Why the WebConsole is based on `c40b94b` (the pinned one) and not on upstream main:
 newer upstream WebConsole writes SM-policy S-NSSAI keys as `1-010203`. The pinned UDR/PCF only read
 `01010203`, so PDU sessions fail after any UI save. See [REPORT.md P6](docs/dev-log/REPORT.md).
 
@@ -49,10 +50,10 @@ Assumes Ubuntu 24.04 with Go, Node 20 + corepack, MongoDB, tcpdump, tshark, nc, 
 [free5GC install guide](https://free5gc.org/guide/).
 
 ```bash
-# 1. the repo, with every submodule at the recorded commit
-git clone --recursive https://github.com/leeexperience/free5gc-framed-routing.git ~/free5gc-framed-routing
+# 1. the repo (submission/group03 includes all NFs and WebConsole directly; no --recursive needed)
+git clone -b submission/group03 https://github.com/leeexperience/free5gc-framed-routing.git ~/free5gc-framed-routing
 cd ~/free5gc-framed-routing
-make                       # all NFs into bin/ (each stamped with its submodule commit); WebConsole: step 4
+make                       # all NFs into bin/ (each stamped with its directory's commit); WebConsole: step 4
 
 # 2. gtp5g kernel module (>= 0.10.0)
 git clone https://github.com/free5gc/gtp5g.git ~/gtp5g && cd ~/gtp5g
@@ -80,7 +81,7 @@ commands in [Run](#run).
 and `FRU_DIR` to `~/free-ran-ue` of the repo's owner (also under sudo); override either in the environment.
 `start-stack.sh` refuses to start when:
 - lab.env disagrees with `config/amfcfg.yaml`, `upfcfg.yaml` or `smfcfg.yaml`;
-- `bin/smf`, `bin/upf` or the WebConsole were not built from the submodule commits this repo records
+- `bin/smf`, `bin/upf` or the WebConsole were not built from the latest commits of their source directories
   (`make` stamps each binary with its commit), or `webconsole/public/` lacks the Framed Routes UI;
 - the free-ran-ue binary isn't the 44abc3f build;
 - the subscriber's SM policy data can't be read by UDR/PCF.
@@ -121,7 +122,7 @@ an `e2e.sh` older than the CPE captures fail the CPE section ("no capture").
 
 WebConsole and UI tests (normal user, no sudo):
 ```bash
-./webconsole.sh build && ./webconsole.sh start   # builds the checked-out webconsole submodule
+./webconsole.sh build && ./webconsole.sh start   # builds the webconsole directory in this repo
 ./ui_acceptance.py all                           # subscriber + profile UI checks (headless Firefox)
 ./ui_acceptance.py lab-set | lab-clear           # set / remove FRAMED_CIDR on the lab subscriber via the UI
 ./negative.sh                                    # no-route, no-mark, two-prefixes (+ restore each)

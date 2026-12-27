@@ -41,7 +41,7 @@ if [ "$MODE" = core ]; then
 fi
 ns_exists "$NS_CPE" || die "lab not set up (./setup-lab.sh base first)"
 n3_src_ok || die "DL GTP-U to the gNB would not come from $UPF_N3_IP: sudo ./setup-lab.sh base"
-bc=$(build_check) || die "the binaries don't match this repo's submodule commits:
+bc=$(build_check) || die "the binaries don't match this repo's source commits:
 $bc"
 log "builds: $(tr '\n' ' ' <<<"$bc")"
 sudo -u "$LAB_USER" "$D/build-fru.sh" verify || die "free-ran-ue binary is not the tested build (./build-fru.sh)"

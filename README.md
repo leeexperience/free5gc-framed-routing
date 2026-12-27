@@ -847,7 +847,7 @@ flowchart LR
 
 ### 5.4 可重現性與主要腳本
 
-版本皆已釘選（submodule commit、`free-ran-ue` 由 [`build-fru.sh`](framed-routing/build-fru.sh) 驗證 sha256、`gtp5g` ≥ 0.10.0）。啟動腳本 `start-stack.sh` 內建 preflight checks，會檢查設定檔一致、binary 對應當前 submodule commit、以及 subscriber policy key 是否正確，任一不符便拒絕啟動；`teardown.sh` 則依 comment `framed-routing-demo` 乾淨移除資源。
+版本皆已釘選（本繳交分支 `submission/group03` 已移除 submodule 並直接收錄各 NF 與 `webconsole` 原始碼；`free-ran-ue` 由 [`build-fru.sh`](framed-routing/build-fru.sh) 驗證 sha256、`gtp5g` ≥ 0.10.0）。啟動腳本 `start-stack.sh` 內建 preflight checks，會檢查設定檔一致、binary 對應當前原始碼目錄 commit、以及 subscriber policy key 是否正確，任一不符便拒絕啟動；`teardown.sh` 則依 comment `framed-routing-demo` 乾淨移除資源。
 
 | 腳本 | 用途 |
 |---|---|
@@ -955,7 +955,7 @@ Run [`20261207-163332-ui-all`](docs/evidence/20261207-163332-ui-all/summary.txt)
 **環境需求：** Ubuntu 24.04（實測）、Go、Node 20（corepack）、MongoDB、[free5GC 基礎套件](https://free5gc.org/guide/)、gtp5g **≥ 0.10.0**（實測 0.10.2）、`tcpdump`、`tshark`、`nc`、`rsync`、`jq`，以及 [free-ran-ue](https://github.com/free-ran-ue/free-ran-ue)（預設放於 `~/free-ran-ue`）；若需跑 UI 測試另需 Firefox 與 geckodriver。
 
 ```bash
-git clone --recursive https://github.com/leeexperience/free5gc-framed-routing.git
+git clone -b submission/group03 https://github.com/leeexperience/free5gc-framed-routing.git
 cd free5gc-framed-routing
 make                                            # 建置所有核心網 NF
 
@@ -987,15 +987,15 @@ Lab subscriber（`imsi-208930000000001`、PLMN 20893、S-NSSAI 1/010203、DNN `i
 
 ## 11. Repo 結構與改動範圍
 
-相對於 upstream free5GC `71e8508`，本專案僅更新 `.gitmodules` 讓三個 submodule 指向我們的 fork，並新增 `framed-routing/` 與 `docs/`；其餘 NF、`config/`、`Makefile` 等皆未修改，原版 README 完整保留於 [docs/free5gc-README.md](docs/free5gc-README.md)。
+相對於 upstream free5GC `71e8508`，本專案修改了 SMF、UPF 與 WebConsole 三個元件，並新增 `framed-routing/` 與 `docs/`；其餘 NF 與 `config/` 皆未修改，原版 README 完整保留於 [docs/free5gc-README.md](docs/free5gc-README.md)。為符合課程繳交規範，本分支（`submission/group03`）已將原本的 git submodule 展開為一般檔案並同步調整 `Makefile` 與 `build_check`；原本含 submodule 的版本保留於 `main` 分支。
 
 ```text
 .
 ├── README.md                 本專題報告
-├── .gitmodules               NFs/smf、NFs/upf、webconsole 改指向 fork（其餘維持 upstream 71e8508）
-├── NFs/smf                   -> joshhandsome/smf (80c4fb6, feature/framed-route-v1)
-├── NFs/upf                   -> joshhandsome/go-upf (355eff6, feature/framed-route-v1)
-├── webconsole                -> leeexperience/webconsole (9165e7c, framed-route-c40b94b)
+├── NFs/smf                   源自 joshhandsome/smf (80c4fb6, feature/framed-route-v1)
+├── NFs/upf                   源自 joshhandsome/go-upf (355eff6, feature/framed-route-v1)
+├── webconsole                源自 leeexperience/webconsole (9165e7c, framed-route-c40b94b)
+├── NFs/*                     其餘維持 upstream 71e8508 原始碼
 ├── framed-routing/           測試 lab 腳本、E2E/UI 測試、handover 與 dev log
 └── docs/
     ├── free5gc-README.md     原版 free5GC README

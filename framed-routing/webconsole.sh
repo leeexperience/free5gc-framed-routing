@@ -14,7 +14,7 @@ case "${1:-status}" in
     (cd "$WEBCONSOLE_DIR/frontend" && npx vite build) >&2
     rm -rf "$WEBCONSOLE_DIR/public" && cp -R "$WEBCONSOLE_DIR/frontend/build" "$WEBCONSOLE_DIR/public"
     make -C "$FREE5GC_DIR" -B webconsole/bin/webconsole >&2
-    log "built $WEBCONSOLE_DIR/bin/webconsole + public/ ($(git -C "$WEBCONSOLE_DIR" rev-parse --short HEAD))" ;;
+    log "built $WEBCONSOLE_DIR/bin/webconsole + public/ ($(git -C "$FREE5GC_DIR" log -1 --format=%h -- webconsole))" ;;
   start)
     running && { log "already running (pid $(cat "$PIDF"))"; exit 0; }
     (cd "$WEBCONSOLE_DIR" && exec setsid ./bin/webconsole -c "$WEBCONSOLE_CFG") >"$LOGF" 2>&1 </dev/null &
